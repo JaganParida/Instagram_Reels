@@ -137,6 +137,7 @@ function addData() {
                 <video autoplay loop ${elem.isMuted ? "muted" : ""} src="${
         elem.video
       }"></video>
+      <i class="ri-heart-3-fill heart"></i>
                         <div id=${idx} class="mute">${
         elem.isMuted
           ? ' <i class="ri-volume-mute-fill"></i>'
@@ -184,42 +185,86 @@ function addData() {
 addData();
 
 allReels.addEventListener("click", function (dets) {
-  if (dets.target.className == "like") {
-    //like button
-    if (!reels[dets.target.id].isLiked) {
-      reels[dets.target.id].likeCount++;
-      reels[dets.target.id].isLiked = true;
+  // LIKE
+  const likeDiv = dets.target.closest(".like");
+  if (likeDiv) {
+    const id = likeDiv.id;
+    if (!reels[id].isLiked) {
+      reels[id].likeCount++;
+      reels[id].isLiked = true;
     } else {
-      reels[dets.target.id].likeCount--;
-      reels[dets.target.id].isLiked = false;
+      reels[id].likeCount--;
+      reels[id].isLiked = false;
     }
     addData();
+    return; // stop here so it doesn't run other blocks
   }
 
-  //follow button
-  if (dets.target.className == "follow") {
-    if (!reels[dets.target.id].isFollowed) {
-      reels[dets.target.id].isFollowed = true;
-    } else {
-      reels[dets.target.id].isFollowed = false;
-    }
+  // FOLLOW
+  const followBtn = dets.target.closest(".follow");
+  if (followBtn) {
+    const id = followBtn.id;
+    reels[id].isFollowed = !reels[id].isFollowed;
     addData();
+    return;
   }
 
-  // mute
-  if (dets.target.className == "mute") {
-    let clickedId = Number(dets.target.id);
+  // MUTE (your logic, just fixed target)
+  const muteDiv = dets.target.closest(".mute");
+  if (muteDiv) {
+    const clickedId = Number(muteDiv.id);
 
     reels.forEach((reel, index) => {
       if (index === clickedId) {
-        // toggle only current reel
-        reel.isMuted = !reel.isMuted;
+        reel.isMuted = !reel.isMuted; // toggle current
       } else {
-        // all others always muted
-        reel.isMuted = true;
+        reel.isMuted = true; // others always muted
       }
     });
 
     addData();
+    return;
   }
 });
+
+
+allReels.addEventListener("dblclick", (dets) => {
+  const reelDiv = dets.target.closest(".reel");
+  if (!reelDiv) return;
+
+  const id = reelDiv.querySelector(".like").id; // or store data-id on .reel
+
+  // like logic
+  if (!reels[id].isLiked) {
+    reels[id].likeCount++;
+    reels[id].isLiked = true;
+  } else {
+    reels[id].likeCount--;
+    reels[id].isLiked = false;
+  }
+
+  // optional: update UI
+  addData();
+
+  // after re-render, get the right heart and animate it
+  const updatedReel = document
+    .querySelector(`.like[id="${id}"]`)
+    .closest(".reel");
+  const heart = updatedReel.querySelector(".heart");
+
+  heart.style.opacity = 1;
+  heart.style.transform = "translate(-50%, -50%) scale(1) rotate(0deg)";
+
+  setTimeout(() => {
+    heart.style.transform = "translate(-50%, -400%) scale(1) rotate(0deg)";
+  }, 800);
+
+  setTimeout(() => {
+    heart.style.opacity = 0;
+  }, 1000);
+
+  setTimeout(() => {
+    heart.style.transform = "translate(-50%, -50%) scale(0) rotate(-60deg)";
+  }, 1200);
+});
+
